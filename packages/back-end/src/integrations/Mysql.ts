@@ -37,10 +37,12 @@ export default class Mysql extends SqlIntegration {
       };
     }
     const conn = await mysql.createConnection(config);
-
-    const [rows] = await conn.query(sql);
-    conn.end();
-    return { rows: rows as RowDataPacket[] };
+    try {
+      const [rows] = await conn.query(sql);
+      return { rows: rows as RowDataPacket[] };
+    } finally {
+      await conn.end();
+    }
   }
   hasQuantileTesting(): boolean {
     return false;
